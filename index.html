@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova Gym Manager | Full Gym Management System</title>
+  <meta name="description" content="A complete browser-based gym management system with members, payments, attendance, packages, reports and admin dashboard." />
+  <meta name="theme-color" content="#07111f" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <section id="loginScreen" class="login-screen">
+      <div class="login-art">
+        <div class="brand-mark">NG</div>
+        <p class="eyebrow">Nova Code Studio System</p>
+        <h1>Gym Management System</h1>
+        <p>Manage members, packages, attendance, payments, renewals, and reports from one clean dashboard.</p>
+        <div class="login-pills">
+          <span>Members</span>
+          <span>Payments</span>
+          <span>Attendance</span>
+          <span>Reports</span>
+        </div>
+      </div>
+
+      <form class="login-card" id="loginForm">
+        <div class="login-logo">
+          <span>NG</span>
+          <div>
+            <strong>Nova Gym Manager</strong>
+            <small>Admin Control Panel</small>
+          </div>
+        </div>
+
+        <label>
+          Username
+          <input type="text" id="loginUsername" value="admin" autocomplete="username" required />
+        </label>
+        <label>
+          Password
+          <input type="password" id="loginPassword" value="admin123" autocomplete="current-password" required />
+        </label>
+
+        <button class="btn primary full" type="submit">Login Dashboard</button>
+        <p class="demo-note">Demo login: <strong>admin</strong> / <strong>admin123</strong></p>
+      </form>
+    </section>
+
+    <section id="mainApp" class="main-app hidden">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span>NG</span>
+          <div>
+            <strong id="sidebarBusinessName">Nova Gym Manager</strong>
+            <small>Gym Admin System</small>
+          </div>
+        </div>
+
+        <nav class="side-nav" id="sideNav">
+          <button class="nav-item active" data-page="dashboard">Dashboard</button>
+          <button class="nav-item" data-page="members">Members</button>
+          <button class="nav-item" data-page="packages">Packages</button>
+          <button class="nav-item" data-page="attendance">Attendance</button>
+          <button class="nav-item" data-page="payments">Payments</button>
+          <button class="nav-item" data-page="reports">Reports</button>
+          <button class="nav-item" data-page="settings">Settings</button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button class="btn ghost full" id="logoutBtn">Logout</button>
+          <small>Data saves in this browser using localStorage.</small>
+        </div>
+      </aside>
+
+      <div class="content">
+        <header class="topbar">
+          <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+          <div>
+            <h2 id="pageTitle">Dashboard</h2>
+            <p id="todayText"></p>
+          </div>
+          <div class="topbar-actions">
+            <button class="btn secondary" id="quickCheckInBtn">Quick Check-In</button>
+            <button class="btn primary" id="quickMemberBtn">Add Member</button>
+          </div>
+        </header>
+
+        <main>
+          <section class="page active" id="dashboardPage">
+            <div class="stats-grid">
+              <article class="stat-card">
+                <span>Total Members</span>
+                <strong id="statTotalMembers">0</strong>
+                <small>All registered members</small>
+              </article>
+              <article class="stat-card">
+                <span>Active Members</span>
+                <strong id="statActiveMembers">0</strong>
+                <small>Valid membership</small>
+              </article>
+              <article class="stat-card">
+                <span>Today Check-ins</span>
+                <strong id="statTodayAttendance">0</strong>
+                <small>Attendance records today</small>
+              </article>
+              <article class="stat-card">
+                <span>Monthly Revenue</span>
+                <strong id="statMonthlyRevenue">LKR 0</strong>
+                <small>Paid payments this month</small>
+              </article>
+            </div>
+
+            <div class="dashboard-grid">
+              <article class="panel large">
+                <div class="panel-header">
+                  <div>
+                    <h3>Revenue Analytics</h3>
+                    <p>Monthly paid income overview</p>
+                  </div>
+                  <button class="btn tiny" id="refreshDashboardBtn">Refresh</button>
+                </div>
+                <canvas id="revenueChart" height="220" aria-label="Revenue analytics chart"></canvas>
+              </article>
+
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3>Renewal Alerts</h3>
+                    <p>Members expiring soon</p>
+                  </div>
+                </div>
+                <div class="alert-list" id="renewalAlerts"></div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3>Recent Sales</h3>
+                    <p>Latest membership payments</p>
+                  </div>
+                </div>
+                <div class="compact-list" id="recentPayments"></div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3>Today Attendance</h3>
+                    <p>Latest check-ins</p>
+                  </div>
+                </div>
+                <div class="compact-list" id="todayAttendanceList"></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="page" id="membersPage">
+            <div class="toolbar">
+              <div class="search-box">
+                <input id="memberSearch" type="search" placeholder="Search members by name, phone, ID..." />
+              </div>
+              <div class="toolbar-actions">
+                <select id="memberStatusFilter">
+                  <option value="all">All statuses</option>
+                  <option value="active">Active</option>
+                  <option value="expired">Expired</option>
+                  <option value="frozen">Frozen</option>
+                </select>
+                <button class="btn secondary" id="exportMembersBtn">Export CSV</button>
+                <button class="btn primary" id="addMemberBtn">Add Member</button>
+              </div>
+            </div>
+
+            <div class="table-card">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Member</th>
+                    <th>Contact</th>
+                    <th>Package</th>
+                    <th>Expiry</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="membersTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="page" id="packagesPage">
+            <div class="toolbar">
+              <div>
+                <h3>Membership Packages</h3>
+                <p class="muted">Create gym plans such as monthly, quarterly, annual, student, or personal training packages.</p>
+              </div>
+              <button class="btn primary" id="addPackageBtn">Add Package</button>
+            </div>
+
+            <div class="package-grid" id="packagesGrid"></div>
+          </section>
+
+          <section class="page" id="attendancePage">
+            <div class="attendance-layout">
+              <article class="panel checkin-panel">
+                <div class="panel-header">
+                  <div>
+                    <h3>Member Check-In</h3>
+                    <p>Search member name, phone or member ID, then mark attendance.</p>
+                  </div>
+                </div>
+
+                <div class="checkin-box">
+                  <input id="checkinSearch" type="search" placeholder="Type member name, phone or ID..." />
+                  <button class="btn primary" id="markAttendanceBtn">Mark Check-In</button>
+                </div>
+                <div id="checkinResults" class="checkin-results"></div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3>Attendance Filters</h3>
+                    <p>View records by date range</p>
+                  </div>
+                </div>
+                <div class="filter-grid">
+                  <label>From <input type="date" id="attendanceFrom" /></label>
+                  <label>To <input type="date" id="attendanceTo" /></label>
+                  <button class="btn secondary" id="filterAttendanceBtn">Filter</button>
+                  <button class="btn ghost" id="exportAttendanceBtn">Export CSV</button>
+                </div>
+              </article>
+            </div>
+
+            <div class="table-card">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date & Time</th>
+                    <th>Member</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="attendanceTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="page" id="paymentsPage">
+            <div class="toolbar">
+              <div class="search-box">
+                <input id="paymentSearch" type="search" placeholder="Search payment/member/invoice..." />
+              </div>
+              <div class="toolbar-actions">
+                <button class="btn secondary" id="exportPaymentsBtn">Export CSV</button>
+                <button class="btn primary" id="addPaymentBtn">Add Payment</button>
+              </div>
+            </div>
+
+            <div class="table-card">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Invoice</th>
+                    <th>Member</th>
+                    <th>Date</th>
+                    <th>Package</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentsTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="page" id="reportsPage">
+            <div class="reports-grid">
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3>Report Filters</h3>
+                    <p>Select date range for revenue and attendance reports.</p>
+                  </div>
+                </div>
+                <div class="filter-grid">
+                  <label>From <input type="date" id="reportFrom" /></label>
+                  <label>To <input type="date" id="reportTo" /></label>
+                  <button class="btn primary" id="generateReportBtn">Generate</button>
+                  <button class="btn secondary" id="exportReportBtn">Export Summary</button>
+                </div>
+              </article>
+
+              <article class="report-card">
+                <span>Total Revenue</span>
+                <strong id="reportRevenue">LKR 0</strong>
+              </article>
+              <article class="report-card">
+                <span>Paid Invoices</span>
+                <strong id="reportPaidInvoices">0</strong>
+              </article>
+              <article class="report-card">
+                <span>Attendance Count</span>
+                <strong id="reportAttendance">0</strong>
+              </article>
+              <article class="report-card">
+                <span>New Members</span>
+                <strong id="reportNewMembers">0</strong>
+              </article>
+            </div>
+
+            <div class="dashboard-grid">
+              <article class="panel large">
+                <div class="panel-header">
+                  <div>
+                    <h3>Package Performance</h3>
+                    <p>Revenue grouped by package</p>
+                  </div>
+                </div>
+                <canvas id="packageChart" height="220"></canvas>
+              </article>
+
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3>Top Active Members</h3>
+                    <p>Based on attendance count</p>
+                  </div>
+                </div>
+                <div id="topMembersList" class="compact-list"></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="page" id="settingsPage">
+            <div class="settings-grid">
+              <form class="panel settings-form" id="settingsForm">
+                <div class="panel-header">
+                  <div>
+                    <h3>Business Settings</h3>
+                    <p>These details show in receipts and system header.</p>
+                  </div>
+                </div>
+                <label>Gym name <input id="settingGymName" type="text" required /></label>
+                <label>Email <input id="settingEmail" type="email" /></label>
+                <label>Phone <input id="settingPhone" type="text" /></label>
+                <label>Address <textarea id="settingAddress" rows="3"></textarea></label>
+                <label>Currency <input id="settingCurrency" type="text" value="LKR" /></label>
+                <button class="btn primary" type="submit">Save Settings</button>
+              </form>
+
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3>Data Tools</h3>
+                    <p>Backup, restore, or reset your browser database.</p>
+                  </div>
+                </div>
+                <div class="tool-stack">
+                  <button class="btn secondary" id="backupBtn">Download Backup JSON</button>
+                  <label class="upload-box">
+                    Restore Backup JSON
+                    <input id="restoreInput" type="file" accept="application/json" />
+                  </label>
+                  <button class="btn ghost danger" id="resetDemoBtn">Reset Demo Data</button>
+                </div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3>System Login</h3>
+                    <p>Demo credentials for this local version.</p>
+                  </div>
+                </div>
+                <div class="credential-box">
+                  <span>Username</span><strong>admin</strong>
+                  <span>Password</span><strong>admin123</strong>
+                </div>
+                <p class="muted">For real client hosting, connect this system to PHP + MySQL or Node.js + database with secure user accounts.</p>
+              </article>
+            </div>
+          </section>
+        </main>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="memberModal" class="modal">
+    <form method="dialog" class="modal-card" id="memberForm">
+      <div class="modal-header">
+        <h3 id="memberModalTitle">Add Member</h3>
+        <button type="button" class="icon-btn close-modal" data-close="memberModal">×</button>
+      </div>
+
+      <input type="hidden" id="memberId" />
+      <div class="form-grid">
+        <label>Full name <input type="text" id="memberName" required /></label>
+        <label>Phone <input type="text" id="memberPhone" required /></label>
+        <label>Email <input type="email" id="memberEmail" /></label>
+        <label>Gender
+          <select id="memberGender">
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label>Package <select id="memberPackage"></select></label>
+        <label>Join date <input type="date" id="memberJoinDate" required /></label>
+        <label>Expiry date <input type="date" id="memberExpiryDate" required /></label>
+        <label>Status
+          <select id="memberStatus">
+            <option value="active">Active</option>
+            <option value="expired">Expired</option>
+            <option value="frozen">Frozen</option>
+          </select>
+        </label>
+        <label class="full-width">Emergency contact <input type="text" id="memberEmergency" /></label>
+        <label class="full-width">Notes <textarea id="memberNotes" rows="3"></textarea></label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn secondary close-modal" data-close="memberModal">Cancel</button>
+        <button class="btn primary" type="submit">Save Member</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="packageModal" class="modal">
+    <form method="dialog" class="modal-card" id="packageForm">
+      <div class="modal-header">
+        <h3 id="packageModalTitle">Add Package</h3>
+        <button type="button" class="icon-btn close-modal" data-close="packageModal">×</button>
+      </div>
+
+      <input type="hidden" id="packageId" />
+      <div class="form-grid">
+        <label>Package name <input type="text" id="packageName" required /></label>
+        <label>Duration days <input type="number" id="packageDuration" min="1" required /></label>
+        <label>Price <input type="number" id="packagePrice" min="0" required /></label>
+        <label>Package type
+          <select id="packageType">
+            <option>General Fitness</option>
+            <option>Student</option>
+            <option>Personal Training</option>
+            <option>Annual</option>
+            <option>Couple</option>
+          </select>
+        </label>
+        <label class="full-width">Features <textarea id="packageFeatures" rows="3" placeholder="Example: Gym access, cardio area, trainer support"></textarea></label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn secondary close-modal" data-close="packageModal">Cancel</button>
+        <button class="btn primary" type="submit">Save Package</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="paymentModal" class="modal">
+    <form method="dialog" class="modal-card" id="paymentForm">
+      <div class="modal-header">
+        <h3 id="paymentModalTitle">Add Payment</h3>
+        <button type="button" class="icon-btn close-modal" data-close="paymentModal">×</button>
+      </div>
+
+      <input type="hidden" id="paymentId" />
+      <div class="form-grid">
+        <label>Member <select id="paymentMember" required></select></label>
+        <label>Package <select id="paymentPackage" required></select></label>
+        <label>Payment date <input type="date" id="paymentDate" required /></label>
+        <label>Method
+          <select id="paymentMethod">
+            <option>Cash</option>
+            <option>Card</option>
+            <option>Bank Transfer</option>
+            <option>Online</option>
+          </select>
+        </label>
+        <label>Amount <input type="number" id="paymentAmount" min="0" required /></label>
+        <label>Discount <input type="number" id="paymentDiscount" min="0" value="0" /></label>
+        <label>Status
+          <select id="paymentStatus">
+            <option value="paid">Paid</option>
+            <option value="pending">Pending</option>
+          </select>
+        </label>
+        <label class="full-width">Notes <textarea id="paymentNotes" rows="3"></textarea></label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn secondary close-modal" data-close="paymentModal">Cancel</button>
+        <button class="btn primary" type="submit">Save Payment</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="invoiceModal" class="modal">
+    <div class="modal-card invoice-card">
+      <div class="modal-header">
+        <h3>Payment Receipt</h3>
+        <button type="button" class="icon-btn close-modal" data-close="invoiceModal">×</button>
+      </div>
+      <div id="invoiceContent" class="invoice-content"></div>
+      <div class="modal-actions">
+        <button class="btn secondary close-modal" data-close="invoiceModal">Close</button>
+        <button class="btn primary" id="printInvoiceBtn">Print Receipt</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
